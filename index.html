@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawaa · AI pharmacy counter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;
+  --surface:#f5f6f8;
+  --card:#ffffff;
+  --ink:#14213d;
+  --text:#1f2937;
+  --mut:#6b7280;
+  --line:#e3e6eb;
+  --brand:#1e3a5f;
+  --brand-strong:#14213d;
+  --accent:#3b4a66;
+  --tint:#eef0f4;
+  --tint-2:#d9dde5;
+  --radius:12px;
+  --shadow:0 1px 2px rgba(11,46,107,.06),0 4px 14px rgba(11,46,107,.05);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-ar:"Cairo",var(--font);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--surface);color:var(--text);font:400 15px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;color:var(--ink);line-height:1.2;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+[lang="ar"]{font-family:var(--font-ar)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:24px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;font-size:1.15rem;white-space:nowrap}
+.mark{width:32px;height:32px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-size:1rem;font-weight:700}
+.brand small{color:var(--mut);font-weight:500;font-size:.95rem}
+nav.tabs{display:flex;gap:4px;flex:1;justify-content:center}
+nav.tabs button{font:inherit;font-weight:500;font-size:.92rem;padding:8px 14px;border:0;border-radius:8px;background:transparent;color:var(--mut);cursor:pointer}
+nav.tabs button:hover{color:var(--ink);background:var(--tint)}
+nav.tabs button[aria-selected=true]{color:var(--brand);background:var(--tint);font-weight:600}
+.status{font-size:.82rem;font-weight:500;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:8px;vertical-align:1px}
+.status.on{color:var(--ink)}.status.on::before{background:var(--brand)}
+.status.demo::before{background:#9ca3af}
+
+.notice{background:var(--tint);border-bottom:1px solid var(--tint-2);color:var(--ink);font-size:.88rem;text-align:center;padding:9px 16px}
+
+/* Sections */
+section.tab{display:none;padding:56px 0 72px}
+section.tab.show{display:block}
+.eyebrow{display:block;font-size:.76rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin-bottom:10px}
+.pagehead{margin-bottom:32px;max-width:640px}
+.pagehead h2{font-size:2rem;margin-bottom:8px}
+.pagehead p{color:var(--mut);font-size:1rem}
+
+/* Home hero */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;padding-bottom:8px}
+.hero h1{font-size:3rem;font-weight:700;letter-spacing:-.02em;margin-bottom:18px}
+.hero h1 span{color:var(--brand)}
+.lead{font-size:1.08rem;color:var(--mut);max-width:50ch;margin-bottom:28px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:600;font-size:.94rem;padding:11px 20px;border-radius:var(--radius);border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--brand-strong);border-color:var(--brand-strong)}
+.btn.alt{background:#fff;color:var(--brand);border-color:var(--line)}
+.btn.alt:hover{background:var(--tint);border-color:var(--tint-2)}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.btn.sm{padding:7px 14px;font-size:.84rem}
+.btn.ok{background:#fff;color:var(--brand);border-color:var(--brand)}
+.btn.ok:hover{background:var(--tint)}
+.btn.no{background:#fff;color:var(--mut);border-color:var(--line)}
+.btn.no:hover{background:var(--surface);color:var(--ink)}
+
+.hero-panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:28px}
+.flow-mini{display:flex;flex-direction:column;gap:14px}
+.flow-mini .row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.flow-mini .row b{display:block;color:var(--ink);font-size:.95rem}
+.flow-mini .row span{color:var(--mut);font-size:.86rem}
+.flow-mini .dot{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:600;font-size:.85rem;flex:none}
+.flow-mini .arrow{height:12px;border-left:2px dashed var(--tint-2);margin-left:29px}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:48px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-size:2rem;font-weight:700;color:var(--ink);line-height:1.1;margin-bottom:6px}
+.kpi span{font-size:.86rem;color:var(--mut)}
+
+/* Steps */
+.section-title{font-size:1.25rem;margin-bottom:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:var(--shadow)}
+.card h3{font-size:1.05rem;margin-bottom:8px}
+.card p{color:var(--mut);font-size:.94rem}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--tint);color:var(--brand);font-weight:700;font-size:.9rem;margin-bottom:14px}
+
+/* Live counter */
+.cols{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:16px;align-items:stretch}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;height:580px;overflow:hidden}
+.panel-head{padding:16px 18px;border-bottom:1px solid var(--line)}
+.panel-head b{display:block;color:var(--ink);font-size:1rem;font-weight:600}
+.panel-head small{display:block;color:var(--mut);font-size:.84rem;margin-top:2px}
+.pbody{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1;overflow:auto}
+.bubble{background:var(--surface);border:1px solid var(--line);border-radius:12px 12px 12px 4px;padding:10px 14px;max-width:88%;font-size:.93rem;animation:fade .3s ease both}
+.bubble.me{align-self:flex-end;background:var(--brand);border-color:var(--brand);color:#fff;border-radius:12px 12px 4px 12px}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+.chips{padding:0 16px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.82rem;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--brand);cursor:pointer}
+.chip:hover{background:var(--tint)}
+.send{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.send input{flex:1;min-width:0;font:inherit;font-size:.93rem;padding:9px 12px;border:1px solid var(--line);border-radius:var(--radius);background:#fff;color:var(--text)}
+.send input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+.botlink{padding:0 16px 14px;font-size:.84rem;color:var(--mut)}
+
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.9rem;background:#fff}
+.item small{color:var(--mut);display:block;font-size:.82rem}
+.item b{color:var(--ink);font-weight:600}
+.empty{color:var(--mut);padding:28px 16px;text-align:center;font-size:.92rem}
+.acts{display:flex;gap:8px;margin-top:10px}
+
+/* Tags */
+.tag{display:inline-block;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--mut);white-space:nowrap}
+.t-reserved,.t-approved{background:var(--tint);border-color:var(--tint-2);color:var(--brand)}
+.t-pending_pharmacist{background:#fff;border-color:var(--brand);color:var(--brand)}
+.t-rejected,.t-expired,.t-critical{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.t-warning{background:#fff;color:var(--brand);border-color:var(--brand)}
+
+/* Back office */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{font:inherit;font-size:.9rem;font-weight:500;padding:7px 14px;border:0;border-radius:7px;background:transparent;color:var(--mut);cursor:pointer}
+.seg button[aria-selected=true]{background:var(--ink);color:#fff}
+.toolbar input,.toolbar select{font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text)}
+.toolbar input{flex:1 1 240px;min-width:0}
+.toolbar input:focus,.toolbar select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+.toolbar .btn{margin-left:auto}
+.tw{overflow:auto;max-height:580px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;z-index:1;background:var(--surface);font-size:.76rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fafafb}
+td small{color:var(--mut);font-size:.82rem}
+.bar{display:inline-block;width:72px;height:6px;border-radius:6px;background:var(--line);vertical-align:middle;margin-left:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand)}
+.bar.low i{background:var(--accent)}
+
+/* Workflows */
+.wsub{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.wsub button{font:inherit;font-size:.9rem;font-weight:500;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--mut);cursor:pointer}
+.wsub button[aria-selected=true]{border-color:var(--brand);color:var(--brand);background:var(--tint)}
+.flows{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
+.nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.nodes h3{grid-column:1/-1;font-size:.76rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);margin:14px 0 0}
+.nodes h3:first-child{margin-top:0}
+.node{font:inherit;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-weight:600;font-size:.9rem;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:62px;justify-content:center}
+.node small{font-weight:400;color:var(--mut);font-size:.8rem}
+.node:hover{border-color:var(--tint-2);background:var(--surface)}
+.node[aria-pressed=true]{border-color:var(--brand);box-shadow:inset 3px 0 0 var(--brand);background:var(--tint)}
+.insp{position:sticky;top:92px;padding:24px}
+.insp .tag{margin-bottom:12px}
+.insp h3{font-size:1.1rem;margin-bottom:8px}
+.insp p{color:var(--mut)}
+
+footer{border-top:1px solid var(--line);background:#fff;padding:24px 0;color:var(--mut);font-size:.88rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media(max-width:960px){
+  .hero,.cols,.flows,.steps{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .panel{height:auto;min-height:340px}
+  .insp{position:static}
+  nav.tabs{justify-content:flex-start;overflow-x:auto}
+  header.top .wrap{flex-wrap:wrap;padding-block:12px}
+}
+@media(max-width:560px){
+  .hero h1{font-size:2.2rem}
+  .kpis{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="mark">د</span><span id="brand">Dawaa</span> <small lang="ar">دواء</small></div>
+  <nav class="tabs" role="tablist" id="nav"></nav>
+  <span class="status" id="live" role="status">Connecting…</span>
+</div></header>
+<div class="notice" id="banner" hidden>Showing sample data. Share the pharmacy sheet (Anyone with the link: Viewer) to see live data.</div>
+
+<main class="wrap">
+
+<section class="tab" id="home">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">AI-powered pharmacy</span>
+      <h1>The pharmacy counter, <span>always open.</span></h1>
+      <p class="lead">Customers send a medicine name or a prescription photo. AI reads it, matches it to the catalog, reserves stock, and asks a pharmacist only when it matters.</p>
+      <div class="actions">
+        <button class="btn" data-go="counter">Open the live counter</button>
+        <button class="btn alt" data-go="office">Back office</button>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <div class="flow-mini">
+        <div class="row"><span class="dot">1</span><div><b>Read</b><span>Text or prescription photo, in Arabic or English</span></div></div>
+        <div class="arrow"></div>
+        <div class="row"><span class="dot">2</span><div><b>Match</b><span>Fuzzy catalog match, so small typos still work</span></div></div>
+        <div class="arrow"></div>
+        <div class="row"><span class="dot">3</span><div><b>Reserve</b><span>Stock held for 2 hours, pharmacist called when needed</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <h2 class="section-title">How it works</h2>
+  <div class="steps">
+    <div class="card"><span class="num">01</span><h3>Read</h3><p>Gemini reads Arabic or English text, or a prescription photo, and pulls out each medicine and quantity.</p></div>
+    <div class="card"><span class="num">02</span><h3>Match</h3><p>A fuzzy match finds the closest catalog item, so typos still work. Controlled or uncertain items go to a pharmacist.</p></div>
+    <div class="card"><span class="num">03</span><h3>Reserve</h3><p>Stock is held for two hours. Expired reservations return to stock every 15 minutes, and low stock is reported at 22:00.</p></div>
+  </div>
+</section>
+
+<section class="tab" id="counter">
+  <div class="pagehead"><span class="eyebrow">Live counter</span><h2>See the counter at work</h2><p>Send a message, watch the workflow run, then approve or reject as the pharmacist.</p></div>
+  <div class="cols">
+    <div class="panel">
+      <div class="panel-head"><b>Customer chat</b><small>Telegram bot · try it live</small></div>
+      <div class="pbody" id="chat">
+        <div class="bubble">Hello! Send the medicine name (e.g. Panadol 500) or a clear photo of the prescription.<br><span lang="ar">ابعت اسم الدوا أو صورة واضحة للروشتة.</span></div>
+      </div>
+      <div class="chips">
+        <button class="chip">Panadol 500</button>
+        <button class="chip">Augmentin 1 g, Concor 5</button>
+        <button class="chip">Panadool 500</button>
+        <button class="chip">1x Xanax</button>
+      </div>
+      <form class="send" id="sendf">
+        <input id="msg" placeholder="e.g. Panadol, 1x Xanax" autocomplete="off" aria-label="Message">
+        <button class="btn" type="submit">Send</button>
+      </form>
+      <div class="botlink"><a id="botBtn" target="_blank" rel="noopener">Open the bot in Telegram</a> · photos work there</div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><b>Execution log</b><small>Steps the workflow ran for your message</small></div>
+      <div class="pbody" id="feed"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><b>Pharmacist desk</b><small>Approve or reject here or in Telegram</small></div>
+      <div class="pbody" id="pending"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="office">
+  <div class="pagehead"><span class="eyebrow">Back office</span><h2>Stock, reservations and errors</h2><p>Everything is read live from the pharmacy sheet.</p></div>
+  <div class="toolbar">
+    <div class="seg" id="osub">
+      <button data-v="cat" aria-selected="true">Catalog</button>
+      <button data-v="res" aria-selected="false">Reservations</button>
+      <button data-v="err" aria-selected="false">Error log</button>
+    </div>
+    <input id="q" placeholder="Search name, ingredient, SKU…" aria-label="Search catalog">
+    <select id="f" aria-label="Filter">
+      <option value="all">All medicines</option>
+      <option value="low">Low stock</option>
+      <option value="ctl">Controlled</option>
+    </select>
+    <button class="btn alt sm" id="refresh">Refresh</button>
+  </div>
+  <div class="tw" id="tbl"></div>
+</section>
+
+<section class="tab" id="flows">
+  <div class="pagehead"><span class="eyebrow">Workflows</span><h2>How the automation is built</h2><p>Pick a workflow, then select a node to see what it does.</p></div>
+  <div class="wsub" id="wsub"></div>
+  <div class="flows">
+    <div class="nodes" id="nodes"></div>
+    <div class="card insp" id="insp"><p class="empty">Select a node to see what it does.</p></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span data-name>Dawaa</span><span>A portfolio project by <span data-owner>Mohamed Mefreg</span> · Built with n8n, Gemini, Telegram and Google Sheets</span></div></footer>
+
+<script>
+const SITE_NAME="Dawaa", OWNER="Mohamed Mefreg";
+
+// ---- CONFIG ----------------------------------------------------------
+// sheetId: the ID from your Google Sheet URL (between /d/ and /edit).
+// gid: the number after "gid=" for each tab (Catalog, Reservations, Errors).
+// Leave sheetId empty to run on sample data.
+// webhookBase: everything before /dawaa-chat and /dawaa-decide.
+const CONFIG={
+  sheetId:"",
+  gid:{cat:0,res:0,err:0},
+  botUsername:"dawaa_pharmacy_eg_bot",
+  webhookBase:"https://awoke-roster-mayflower.ngrok-free.dev/webhook",
+  refreshSeconds:30
+};
+// -----------------------------------------------------------------------
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const D={cat:[],res:[],err:[]};let view="cat",seen=0;
+const T=(ks,rows)=>rows.map(a=>Object.fromEntries(ks.map((k,i)=>[k,a[i]])));
+const SAMPLE=()=>({
+cat:T(["sku","name","active_ingredient","strength","form","price_egp","stock","reorder_level","controlled"],[["P001","Panadol","paracetamol","500 mg","tablets x24",45,32,10,"no"],["P002","Abimol","paracetamol","500 mg","tablets x20",25,60,10,"no"],["P003","Brufen","ibuprofen","400 mg","tablets x30",62,8,10,"no"],["P004","Augmentin","amoxicillin/clavulanate","1 g","tablets x14",185,15,5,"no"],["P005","Megamox","amoxicillin/clavulanate","1 g","tablets x14",120,22,5,"no"],["P006","Concor","bisoprolol","5 mg","tablets x30",98,12,5,"no"],["P007","Glucophage","metformin","850 mg","tablets x50",58,30,10,"no"],["P008","Cidophage","metformin","850 mg","tablets x50",38,0,10,"no"],["P009","Xanax","alprazolam","0.5 mg","tablets x30",70,5,2,"yes"],["P010","Antinal","nifuroxazide","200 mg","capsules x24",30,50,10,"no"]]),
+res:T(["res_id","created_at","customer_name","sku","name","qty","total_egp","status","expires_at"],[["R-261122-A1K2-1","2026-11-22 14:10","Sara Ali","P001","Panadol 500 mg",2,90,"reserved","2026-11-22 16:10"],["R-261122-B7QD-1","2026-11-22 14:32","Omar Hany","P009","Xanax 0.5 mg",1,70,"pending_pharmacist",""],["R-261122-C3MX-1","2026-11-22 11:05","Mona Adel","P002","Abimol 500 mg",1,25,"expired","2026-11-22 13:05"]]),
+err:T(["time","workflow","node","type","severity","message"],[["2026-11-22 13:55","Requests & Reservations","AI Read Request","ai","warning","Service unavailable - try again later"]])});
+
+document.title=SITE_NAME+" · AI pharmacy counter";
+$$("[data-name]").forEach(e=>e.textContent=SITE_NAME);$$("[data-owner]").forEach(e=>e.textContent=OWNER);$("#brand").textContent=SITE_NAME;
+
+const TABS=[["home","Home"],["counter","Live counter"],["office","Back office"],["flows","Workflows"]];
+$("#nav").innerHTML=TABS.map(([k,l])=>`<button role="tab" data-go="${k}">${l}</button>`).join("");
+function go(k){$$("section.tab").forEach(s=>s.classList.toggle("show",s.id===k));$$("#nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.go===k));scrollTo(0,0)}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
+
+async function load(key){
+  if(!CONFIG.sheetId)throw new Error("no sheet configured");
+  const u=`https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?gid=${CONFIG.gid[key]}&headers=1&tqx=out:json`;
+  const t=await (await fetch(u)).text();
+  const j=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
+  let cols=j.table.cols.map(c=>c.label),rows=j.table.rows;
+  if(cols.every(c=>!c)&&rows.length){cols=rows[0].c.map(c=>String(c?.v??""));rows=rows.slice(1)}
+  return rows.map(r=>Object.fromEntries(cols.map((l,i)=>[l,r.c[i]?(r.c[i].v??""):""])));
+}
+async function refresh(){
+  try{
+    [D.cat,D.res,D.err]=await Promise.all(["cat","res","err"].map(load));
+    LIVE=true;$("#live").className="status on";$("#banner").hidden=true;
+    $("#live").textContent="Live · "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    renderAll();
+  }catch(e){
+    if(!D.cat.length)Object.assign(D,SAMPLE());
+    LIVE=false;$("#live").className="status demo";$("#live").textContent="Demo data · sheet not shared";$("#banner").hidden=false;renderAll();
+  }
+}
+const low=p=>Number(p.stock)<=Number(p.reorder_level);
+const mask=s=>"••"+String(s||"").slice(-3),first=s=>String(s||"").split(" ")[0];
+const tag=s=>`<span class="tag t-${esc(s)}">${esc(String(s||"info").replace("_"," "))}</span>`;
+
+function renderAll(){
+  const units=D.cat.reduce((a,p)=>a+Number(p.stock||0),0),pend=D.res.filter(r=>r.status==="pending_pharmacist").length;
+  $("#kpis").innerHTML=[
+    [D.cat.length,"Medicines · "+units+" units in stock"],
+    [D.res.length,"Reservation lines · "+pend+" awaiting pharmacist"],
+    [D.cat.filter(low).length,"Items at or below reorder level"],
+    [D.err.length,"Logged errors"]
+  ].map(([n,t])=>`<div class="kpi"><b>${n}</b><span>${esc(t)}</span></div>`).join("");
+  renderSession();
+  renderTable();
+}
+function renderTable(){
+  const q=$("#q").value.toLowerCase(),f=$("#f").value;$("#q").hidden=$("#f").hidden=view!=="cat";let h="";
+  if(view==="cat"){
+    const rows=D.cat.filter(p=>(!q||[p.sku,p.name,p.active_ingredient].join(" ").toLowerCase().includes(q))&&(f==="all"||(f==="low"&&low(p))||(f==="ctl"&&p.controlled==="yes")));
+    h="<table><tr><th>SKU</th><th>Medicine</th><th>Ingredient</th><th>Price</th><th>Stock</th><th>Reorder</th><th>Type</th></tr>"+rows.map(p=>{const w=Math.min(100,Number(p.stock)/Math.max(1,Number(p.reorder_level))*40);
+      return `<tr><td>${esc(p.sku)}</td><td><b>${esc(p.name)}</b> ${esc(p.strength)}<br><small>${esc(p.form)}</small></td><td>${esc(p.active_ingredient)}</td><td>${esc(p.price_egp)} EGP</td><td>${esc(p.stock)}<span class="bar ${low(p)?"low":""}"><i style="width:${w}%"></i></span></td><td>${esc(p.reorder_level)}</td><td>${p.controlled==="yes"?'<span class="tag t-rejected">Controlled</span>':'<span class="tag">OTC</span>'}</td></tr>`}).join("")+"</table>";
+  }else if(view==="res"){
+    h="<table><tr><th>Reservation</th><th>Created</th><th>Customer</th><th>Item</th><th>Qty</th><th>Total</th><th>Status</th><th>Expires</th></tr>"+D.res.map(r=>`<tr><td>${esc(r.res_id)}</td><td>${esc(r.created_at)}</td><td>${esc(first(r.customer_name))} ${mask(r.customer_id)}</td><td>${esc(r.name)}</td><td>${esc(r.qty)}</td><td>${esc(r.total_egp)} EGP</td><td>${tag(r.status)}</td><td>${esc(r.expires_at)}</td></tr>`).join("")+"</table>";
+  }else{
+    h="<table><tr><th>Time</th><th>Workflow</th><th>Node</th><th>Type</th><th>Severity</th><th>Message</th></tr>"+D.err.map(r=>`<tr><td>${esc(r.time)}</td><td>${esc(r.workflow)}</td><td>${esc(r.node)}</td><td>${esc(r.type)}</td><td>${tag(r.severity)}</td><td style="white-space:normal;min-width:240px">${esc(String(r.message).slice(0,140))}</td></tr>`).join("")+"</table>";
+  }
+  $("#tbl").innerHTML=/<tr><td/.test(h)?h:'<p class="empty">Nothing here yet.</p>';
+}
+$("#osub").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;view=b.dataset.v;$$("#osub [data-v]").forEach(x=>x.setAttribute("aria-selected",x===b));renderTable()});
+$("#q").oninput=$("#f").onchange=renderTable;$("#refresh").onclick=refresh;
+
+// Telegram bot button
+const bot=$("#botBtn");
+if(CONFIG.botUsername){bot.href="https://t.me/"+CONFIG.botUsername}else{bot.setAttribute("aria-disabled","true");bot.textContent="Set botUsername in CONFIG"}
+
+// Live chat: sends to the n8n webhook, reads results from the sheet
+let LIVE=false;
+const WH=(CONFIG.webhookBase||"").replace(/\/$/,"");
+const SID=(()=>{const n=()=>Math.random().toString(36).slice(2,10);try{let x=sessionStorage.getItem("dsid");if(!x){x=n();sessionStorage.setItem("dsid",x)}return x}catch(e){return n()}})();
+const CID="web-"+SID,LOGS=[],SHOWN={},SENT=[];let SEEN=null,pollT=null,pollEnd=0;
+const hm=()=>new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const log=(n,d)=>LOGS.push({t:hm(),n,d});
+function bub(h,me){const c=$("#chat"),d=document.createElement("div");d.className="bubble"+(me?" me":"");d.innerHTML=h;c.appendChild(d);c.scrollTop=c.scrollHeight}
+function groups(){const m=new Map();D.res.filter(r=>String(r.customer_id)===CID||String(r.customer_name)==="Web "+SID).forEach(r=>{const g=String(r.res_id).replace(/-\d+$/,"");if(!m.has(g))m.set(g,[]);m.get(g).push(r)});return m}
+const gstate=ls=>ls.some(l=>l.status==="pending_pharmacist")?"pending":ls.some(l=>l.status==="rejected")?"rejected":ls[0].pharmacist?"approved":"auto";
+const items=ls=>ls.map(l=>l.qty+" × "+l.name).join(", "),total=ls=>ls.reduce((a,l)=>a+Number(l.total_egp||0),0);
+function renderSession(){
+  let fresh=[];
+  if(LIVE){
+    const G=groups();if(SEEN===null)SEEN=new Set(G.keys());
+    fresh=[...G].filter(([g])=>!SEEN.has(g));
+    for(const [g,ls] of fresh){
+      const s=gstate(ls),p=SHOWN[g],by=ls[0].pharmacist||"pharmacist";if(p===s)continue;
+      if(!p){
+        log("Normalize Message","type = text · id = "+CID);log("AI Read Request","Gemini read "+ls.length+" medicine(s)");
+        log("Match Catalog",ls.length+" SKU match(es) via Levenshtein"+(ls.some(l=>l.note)?" · fuzzy":""));
+        log("Route Request",s==="auto"?"Auto-reserve (all OTC items)":"Pharmacist needed");log("Save Reservation Line",ls.length+" line(s) saved");
+        if(s==="auto"){log("Update Stock","Catalog sheet updated");log("Confirm Reservation","Customer confirmation sent");
+          bub("<b>✅ Reserved for 2 hours</b> ("+esc(g)+")<br>"+esc(items(ls))+"<br>Total: "+total(ls)+" EGP")}
+        else if(s==="pending"){log("Ask Pharmacist","Approve and Reject buttons sent");
+          bub('Thanks! Our pharmacist is reviewing your request and will confirm shortly.<br><span lang="ar">الصيدلي يراجع طلبك وهيأكدلك حالاً.</span>')}
+      }
+      if(s==="approved"){log("Parse Decision","approved by "+by);log("Update Lines","status = reserved");log("Take Stock (Approved)","Catalog sheet updated");
+        bub("✅ Your pharmacist approved "+esc(g)+": "+esc(items(ls))+". Total "+total(ls)+" EGP, reserved for 2 hours.")}
+      if(s==="rejected"){log("Parse Decision","rejected by "+by);log("Update Lines","status = rejected");
+        bub("❌ Sorry, your request "+esc(g)+" could not be fulfilled. Please contact the pharmacy.")}
+      SHOWN[g]=s;
+    }
+    for(const m of SENT){if(m.done)continue;
+      if(G.size>m.base)m.done=true;
+      else if(Date.now()-m.t>45000){m.done=true;log("Match Catalog","no reservation created");
+        bub('Sorry, we couldn\'t find that medicine. Please send the exact name.<br><span lang="ar">عذراً، لم نجد الدواء. ابعت الاسم بالظبط.</span>')}}
+  }
+  $("#feed").innerHTML=LOGS.length?LOGS.map(l=>`<div class="item"><b>✓ ${esc(l.n)}</b><small>${esc(l.d)} · ${l.t}</small></div>`).join(""):'<p class="empty">Send a message to watch the workflow run.</p>';
+  $("#feed").scrollTop=$("#feed").scrollHeight;
+  $("#pending").innerHTML=fresh.length?fresh.slice().reverse().map(([g,ls])=>{const s=gstate(ls);
+    return `<div class="item"><b>${esc(g)}</b> ${tag(s==="pending"?"pending_pharmacist":s==="rejected"?"rejected":"reserved")}<small>Patient: Web visitor · ${esc(items(ls))} · ${total(ls)} EGP${ls.some(l=>l.note)?" · fuzzy match":""}</small>`+
+    (s==="pending"?`<div class="acts"><button class="btn ok sm" data-act="approve" data-g="${esc(g)}">Approve</button><button class="btn no sm" data-act="reject" data-g="${esc(g)}">Reject</button></div>`:s==="auto"?"<small>Auto-reserved, no approval needed</small>":`<small>${s==="approved"?"Approved":"Rejected"} by ${esc(ls[0].pharmacist)}</small>`)+"</div>"}).join(""):'<p class="empty">No requests yet. Controlled items (like Xanax) land here for approval.</p>';
+}
+function poll(){pollEnd=Date.now()+90000;if(!pollT)pollT=setInterval(async()=>{await refresh();if(Date.now()>pollEnd){clearInterval(pollT);pollT=null}},4000)}
+async function post(path,body){const r=await fetch(WH+path,{method:"POST",headers:{"Content-Type":"application/json","ngrok-skip-browser-warning":"1"},body:JSON.stringify({session:SID,...body})});if(!r.ok)throw 0}
+$$(".chip").forEach(c=>c.onclick=()=>{$("#msg").value=c.textContent;$("#msg").focus()});
+$("#sendf").onsubmit=async e=>{e.preventDefault();const text=$("#msg").value.trim();if(!text)return;
+  if(!WH)return bub("Set webhookBase in CONFIG to enable sending.");
+  if(!LIVE)return bub("The pharmacy sheet isn't readable yet, so replies can't show here.");
+  $("#msg").value="";bub(esc(text),true);SENT.push({t:Date.now(),base:groups().size,done:false});log("Web Chat Webhook","message sent · "+CID);renderSession();
+  try{await post("/dawaa-chat",{text});poll()}catch(x){SENT[SENT.length-1].done=true;bub("Couldn't reach the workflow. Make sure it is active.")}};
+$("#pending").addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b||!WH)return;b.disabled=true;
+  log("Pharmacist Bot Trigger","button "+b.dataset.act+" pressed");renderSession();
+  try{await post("/dawaa-decide",{group:b.dataset.g,action:b.dataset.act});poll()}catch(x){b.disabled=false}});
+
+// Workflow explorer (matches the two real workflows)
+const WF={
+"Requests & Reservations":[["Customer pipeline",[
+["Customer Bot Trigger","Telegram","Fires on every customer message."],["Normalize Message","Code","Turns text or photo into one clean shape."],["Is Photo?","If","Sends photos to image reading and text to text reading."],["AI Read Request","HTTP · Gemini","Reads medicines and quantities as JSON. Retries up to 5 times."],["Read Catalog","Google Sheets","Loads the catalog."],["Match Catalog","Code","Fuzzy match with Levenshtein distance, then picks the route."],["Route Request","Switch","Nothing found, pharmacist, or auto reserve."],["Save Reservation Lines","Google Sheets","One row per medicine."],["Ask Pharmacist","Telegram","Sends Approve and Reject buttons."],["Update Stock","Google Sheets","Takes stock right away for auto reservations."],["Confirm Reservation","Telegram","Tells the customer it is reserved for 2 hours."]]],
+["Pharmacist pipeline",[
+["Pharmacist Bot Trigger","Telegram","Listens for button presses."],["Parse Decision","Code","Accepts only allowed pharmacist IDs."],["Find Pending Lines","Google Sheets","Finds the customer’s pending lines."],["Apply Decision","Code","Checks stock and builds the updates."],["Update Lines","Google Sheets","Marks lines reserved or rejected."],["Take Stock (Approved)","Google Sheets","Deducts approved quantities."],["Tell Customer","Telegram","Sends the approved or rejected message."]]]],
+"Error Handling":[["Error alerts",[
+["Error Trigger","Error","Starts when any linked workflow fails."],["Classify Error","Code","Sorts into sheets, AI or Telegram, with a severity."],["Alert Team","Telegram","Instant alert."],["Log Error","Google Sheets","Adds a row to the Errors tab."],["Send a message","Gmail","Email for critical errors."]]],
+["Scheduled jobs",[
+["Every 15 Minutes","Schedule","Starts the expiry sweep."],["Expired Lines","Code","Finds reservations past their expiry."],["Mark Expired","Google Sheets","Sets status to expired."],["Return Stock","Google Sheets","Puts expired quantities back in stock."],["Every Day 22:00","Schedule","Starts the reorder check."],["Find Low Stock","Code","Lists items at or below reorder level."],["Email Purchasing","Gmail","Sends the low stock report."]]]]};
+let wf=Object.keys(WF)[0];
+function renderFlows(){
+  $("#wsub").innerHTML=Object.keys(WF).map(k=>`<button data-w="${esc(k)}" aria-selected="${k===wf}">${esc(k)}</button>`).join("");
+  $("#nodes").innerHTML=WF[wf].map(([g,ns])=>`<h3>${esc(g)}</h3>`+ns.map((n,i)=>`<button class="node" aria-pressed="false" data-n="${esc(g)}|${i}">${esc(n[0])}<small>${esc(n[1])}</small></button>`).join("")).join("");
+}
+$("#wsub").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){wf=b.dataset.w;renderFlows()}});
+$("#nodes").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;const[g,i]=b.dataset.n.split("|");const n=WF[wf].find(x=>x[0]===g)[1][i];
+  $$("#nodes .node").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#insp").innerHTML=`<span class="tag">${esc(n[1])}</span><h3>${esc(n[0])}</h3><p>${esc(n[2])}</p>`});
+renderFlows();go("home");
+refresh();setInterval(refresh,CONFIG.refreshSeconds*1000);
+</script>
+</body>
+</html>
